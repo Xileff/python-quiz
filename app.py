@@ -1,17 +1,21 @@
 from flask import Flask, render_template, request, redirect, session, flash
 from db import get_db
+from dotenv import load_dotenv
 import hashlib
 import os
 
+
 app = Flask(__name__)
 app.secret_key = "super_secret_key"
+
+load_dotenv()
 
 # Home Page
 @app.route("/")
 def home():
     return render_template(
         "home.html",
-        weather_api_key=os.environ.get("OPENWEATHER_API_KEY")
+        weather_api_key=os.getenv("OPENWEATHER_API_KEY")
     )
 
 # Register Page
