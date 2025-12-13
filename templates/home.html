@@ -1,0 +1,136 @@
+{% extends "base.html" %} {% block content %}
+
+<!-- Hero -->
+<div
+  class="p-5 mb-4 text-center text-white"
+  style="background: linear-gradient(135deg, #007bff, #6610f2); border-radius: 15px"
+>
+  <h1 class="display-5 fw-bold">Selamat Datang di AI Quiz App</h1>
+  <p class="lead mt-2">Belajar AI sambil bermain kuis — dan cek prakiraan cuaca untuk harimu!</p>
+
+  {% if not session.get("user_id") %}
+  <a href="/register" class="btn btn-light btn-lg px-4 mt-2">Mulai Sekarang</a>
+  {% else %}
+  <a href="/quiz" class="btn btn-light btn-lg px-4 mt-2">Mulai Kuis</a>
+  {% endif %}
+</div>
+
+<!-- Input weather section -->
+<h3 class="mb-3">Ramalan Cuaca</h3>
+
+<div class="card shadow-sm p-4 mb-4" style="border-radius: 15px">
+  <form id="weatherForm" class="row g-3">
+    <div class="col-md-9">
+      <input
+        type="text"
+        id="cityInput"
+        class="form-control form-control-lg"
+        placeholder="Masukkan nama kota (contoh: Jakarta)"
+        required
+      />
+    </div>
+
+    <div class="col-md-3 d-grid">
+      <button class="btn btn-primary btn-lg w-100">Tampilkan Cuaca</button>
+    </div>
+  </form>
+</div>
+
+<!-- Weather result -->
+<div id="weatherResult" style="display: none">
+  <div class="d-flex align-items-center mb-3">
+    <h4 class="me-2">Perkiraan Cuaca</h4>
+    <span class="fs-4">⛅</span>
+  </div>
+
+  <div class="table-responsive">
+    <table
+      class="table table-bordered text-center bg-white shadow-sm"
+      style="border-radius: 12px; overflow: hidden"
+    >
+      <thead class="table-primary">
+        <tr>
+          <th>Hari</th>
+          <th>Tanggal</th>
+          <th>Suhu Siang</th>
+          <th>Suhu Malam</th>
+        </tr>
+      </thead>
+      <tbody id="weatherTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Weather script -->
+<script>
+  document.getElementById('weatherForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const city = document.getElementById('cityInput').value;
+    const API_KEY = '{{ weather_api_key }}';
+
+    fetch(
+      `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=metric&lang=id`,
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data.list) {
+          alert('Kota tidak ditemukan');
+          return;
+        }
+
+        const daily = {};
+
+        data.list.forEach((item) => {
+          const date = item.dt_txt.split(' ')[0];
+          const hour = parseInt(item.dt_txt.split(' ')[1].split(':')[0]);
+
+          if (!daily[date]) {
+            daily[date] = {
+              day: '',
+              temp_day: null,
+              temp_night: null,
+              diff_day: Infinity,
+              diff_night: Infinity,
+            };
+          }
+
+          const diffDay = Math.abs(hour - 12);
+          if (diffDay < daily[date].diff_day) {
+            daily[date].diff_day = diffDay;
+            daily[date].temp_day = item.main.temp;
+          }
+
+          const diffNight = Math.abs(hour - 0);
+          if (diffNight < daily[date].diff_night) {
+            daily[date].diff_night = diffNight;
+            daily[date].temp_night = item.main.temp;
+          }
+
+          daily[date].day = new Date(item.dt_txt).toLocaleDateString('id-ID', {
+            weekday: 'long',
+          });
+        });
+
+        const rows = Object.keys(daily)
+          .slice(0, 3)
+          .map((date) => {
+            const d = daily[date];
+            return `
+              <tr>
+                <td>${d.day}</td>
+                <td>${date}</td>
+                <td>${d.temp_day.toFixed(1)} °C</td>
+                <td>${d.temp_night.toFixed(1)} °C</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        document.getElementById('weatherTable').innerHTML = rows;
+        document.getElementById('weatherResult').style.display = 'block';
+      });
+  });
+</script>
+
+{% endblock %}

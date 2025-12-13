@@ -1,0 +1,118 @@
+<style>
+  .option-card {
+    cursor: pointer;
+    transition: 0.2s;
+    border: 2px solid transparent;
+  }
+
+  .option-card:hover {
+    transform: scale(1.02);
+    border-color: #0d6efd;
+  }
+
+  .option-input:checked + .option-card {
+    border-color: #0d6efd;
+    background-color: #e7f1ff;
+  }
+</style>
+
+{% extends "base.html" %} {% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h2 class="mb-4 text-center">🎯 Kuis AI</h2>
+
+    <div class="alert alert-info text-center fs-5"><strong>Skor Kamu:</strong> {{ score }}</div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="question_id" value="{{ question.id }}" />
+
+          <h5 class="mb-4">{{ question.question }}</h5>
+
+          <!-- Answer options -->
+          <div class="row g-3">
+            <!-- Option A -->
+            <div class="col-md-6 d-flex">
+              <input
+                type="radio"
+                class="d-none option-input"
+                id="optA"
+                name="answer"
+                value="A"
+                required
+              />
+              <label for="optA" class="card option-card p-3 h-100 w-100 d-flex">
+                <div class="flex-grow-1"><strong>A.</strong> {{ question.option_a }}</div>
+              </label>
+            </div>
+
+            <!-- Option B -->
+            <div class="col-md-6 d-flex">
+              <input type="radio" class="d-none option-input" id="optB" name="answer" value="B" />
+              <label for="optB" class="card option-card p-3 h-100 w-100 d-flex">
+                <div class="flex-grow-1"><strong>B.</strong> {{ question.option_b }}</div>
+              </label>
+            </div>
+
+            <!-- Option C -->
+            <div class="col-md-6 d-flex">
+              <input type="radio" class="d-none option-input" id="optC" name="answer" value="C" />
+              <label for="optC" class="card option-card p-3 h-100 w-100 d-flex">
+                <div class="flex-grow-1"><strong>C.</strong> {{ question.option_c }}</div>
+              </label>
+            </div>
+
+            <!-- Option D -->
+            <div class="col-md-6 d-flex">
+              <input type="radio" class="d-none option-input" id="optD" name="answer" value="D" />
+              <label for="optD" class="card option-card p-3 h-100 w-100 d-flex">
+                <div class="flex-grow-1"><strong>D.</strong> {{ question.option_d }}</div>
+              </label>
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-100 mt-4 py-2 fs-5" type="submit">
+            Submit Jawaban 📤
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="card shadow-sm mb-5">
+      <div class="card-header bg-dark text-white text-center fs-5">🏆 Leaderboard</div>
+
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Peringkat</th>
+              <th>Nama Pemain</th>
+              <th>Skor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in leaderboard %}
+            <tr
+              class="{% if loop.index == 1 %} table-warning fw-bold text-dark {% endif %} {% if loop.index == 2 %} table-secondary fw-bold text-dark {% endif %} {% if loop.index == 3 %} table-warning-subtle fw-bold text-dark {% endif %}"
+            >
+              <td>
+                {% if loop.index == 1 %} 🥇 {{ loop.index }} {% elif loop.index == 2 %} 🥈 {{
+                loop.index }} {% elif loop.index == 3 %} 🥉 {{ loop.index }} {% else %} {{
+                loop.index }} {% endif %}
+              </td>
+
+              <td>{{ row.nickname }}</td>
+              <td>{{ row.total_score }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
